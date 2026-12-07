@@ -1,4 +1,7 @@
-// Récupération automatique des stats Ligue 1 depuis l'API (non officielle) FotMob.
+// Récupération automatique des stats Ligue 1 depuis FotMob (site + API non officielle).
+// Depuis décembre 2026 l'API /api/data/* répond 401 sans en-tête signé : on lit donc en priorité
+// les données que les pages du site embarquent (<script id="__NEXT_DATA__">), même format,
+// et on ne garde l'API qu'en secours.
 // Traite toutes les journées terminées depuis la dernière traitée (data/state.json),
 // récupère score / xG / possession / tirs / tirs cadrés, écrit data/jN.json,
 // et renseigne les sorties GitHub Actions (action=ready|none|blocked).
@@ -12,30 +15,55 @@ const LEAGUE = 53;                   // Ligue 1 chez FotMob
 const SEASON = "2026/2027";
 const DATA_DIR = "data";
 const STATE = path.join(DATA_DIR, "state.json");
-const BASE = "https://www.fotmob.com/api/data";
+const SITE = "https://www.fotmob.com";
+const BASE = SITE + "/api/data";
 const HEADERS = {
-  "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-  "Accept": "application/json",
+  "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+  "Accept": "text/html,application/json;q=0.9,*/*;q=0.8",
+  "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.8",
 };
 
 const out = process.env.GITHUB_OUTPUT;
 const emit = (k, v) => { if (out) fs.appendFileSync(out, `${k}=${v}\n`); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function jget(url, tries = 3) {
+async function get(url, parse, tries = 3) {
   let last;
   for (let i = 0; i < tries; i++) {
     try {
       const r = await fetch(url, { headers: HEADERS });
       if (!r.ok) throw new Error("HTTP " + r.status);
-      return await r.json();
+      return parse(await r.text());
     } catch (e) {
       last = e;
+      if (/HTTP 40[13]/.test(e.message)) break; // refus explicite : inutile d'insister
       await sleep(1500 * (i + 1));
     }
   }
   throw last;
 }
+// Page HTML du site -> props.pageProps de __NEXT_DATA__.
+function nextData(html) {
+  const m = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
+  if (!m) throw new Error("__NEXT_DATA__ absent de la page");
+  const pp = JSON.parse(m[1])?.props?.pageProps;
+  if (!pp) throw new Error("pageProps absent de __NEXT_DATA__");
+  return pp;
+}
+// Essaie chaque source dans l'ordre ; renvoie la première qui passe `ok`.
+async function firstOk(sources, ok) {
+  const errs = [];
+  for (const [label, fn] of sources) {
+    try {
+      const d = await fn();
+      if (ok(d)) return d;
+      errs.push(`${label}: données incomplètes`);
+    } catch (e) { errs.push(`${label}: ${e.message}`); }
+  }
+  throw new Error(errs.join(" ; "));
+}
+const page = (p) => () => get(SITE + p, nextData);
+const api = (p) => () => get(BASE + p, JSON.parse);
 
 const CANON = [
   ["psg", ["paris saint-germain", "paris sg", "psg"]],
@@ -102,7 +130,12 @@ async function fetchRound(round, fixtures) {
       tirH: null, tirA: null, cadH: null, cadA: null,
     };
     try {
-      const d = await jget(`${BASE}/matchDetails?matchId=${f.id}`);
+      const pagePath = (f.pageUrl || "").split("#")[0];
+      const d = await firstOk([
+        ...(pagePath ? [["page match", page(pagePath)]] : []),
+        ["page match (id)", page(`/match/${f.id}`)],
+        ["api matchDetails", api(`/matchDetails?matchId=${f.id}`)],
+      ], (x) => x?.content?.stats?.Periods?.All?.stats?.length);
       [m.posH, m.posA] = statPair(d, "ball possession");
       [m.xgH, m.xgA] = statPair(d, "expected goals (xg)");
       [m.tirH, m.tirA] = statPair(d, "total shots");
@@ -128,7 +161,10 @@ async function main() {
 
   let all;
   try {
-    const d = await jget(`${BASE}/leagues?id=${LEAGUE}`);
+    const d = await firstOk([
+      ["page ligue", page(`/leagues/${LEAGUE}/fixtures/ligue-1`)],
+      ["api leagues", api(`/leagues?id=${LEAGUE}`)],
+    ], (x) => x?.fixtures?.allMatches?.length);
     if (d.details?.selectedSeason !== SEASON) throw new Error(`saison FotMob ${d.details?.selectedSeason} ≠ ${SEASON}`);
     all = d.fixtures?.allMatches || [];
   } catch (e) { return fail(first, "calendrier de la ligue : " + e.message); }
