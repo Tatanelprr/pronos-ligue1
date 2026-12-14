@@ -52,4 +52,11 @@ jobs:
         if: steps.fetch.outputs.action == 'blocked'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh issue create --title "Journée ${{ steps.fetch.outputs.round }} — récupération auto échouée" --body-file issue.md
+        run: |
+          # Avec un réveil toutes les 2 h, on évite d'ouvrir la même issue en boucle.
+          title="Journée ${{ steps.fetch.outputs.round }} — récupération auto échouée"
+          if gh issue list --state open --limit 100 --json title --jq '.[].title' | grep -qxF "$title"; then
+            echo "Issue déjà ouverte : $title"
+          else
+            gh issue create --title "$title" --body-file issue.md
+          fi
