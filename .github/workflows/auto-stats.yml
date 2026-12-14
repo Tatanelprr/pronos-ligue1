@@ -1,13 +1,18 @@
 name: Auto stats Ligue 1
 
-# Se réveille à 01h, 03h et 06h (heure de Paris en hiver ≈ UTC+1).
+# Se réveille toutes les 2 heures, à la minute 23.
+# GitHub retarde de plusieurs heures, voire saute, une bonne partie des réveils
+# programmés (surtout ceux à l'heure pile) : avec 3 créneaux par jour, il n'en
+# restait souvent qu'un seul, parfois avant la fin de la journée de Ligue 1.
+# Multiplier les créneaux garantit un passage peu après le dernier match.
+# Sans journée terminée à traiter, le script s'arrête en quelques secondes.
 # À chaque réveil, le script vérifie si la prochaine journée est terminée.
 # Si oui : récupère les stats FotMob, les commit dans data/, ouvre une issue
 # (GitHub t'envoie alors un mail si tu « watches » le dépôt).
 # Si la récupération échoue (API modifiée ou blocage) : ouvre une issue de repli.
 on:
   schedule:
-    - cron: "0 0,2,5 * * *"
+    - cron: "23 */2 * * *"
   workflow_dispatch: {}
 
 permissions:
