@@ -39,14 +39,14 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/
-          git commit -m "Stats auto journée ${{ steps.fetch.outputs.round }}" || echo "rien à committer"
+          git commit -m "Stats auto : ${{ steps.fetch.outputs.title }}" || echo "rien à committer"
           git push
 
       - name: Issue — journée prête
         if: steps.fetch.outputs.action == 'ready'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh issue create --title "Journée ${{ steps.fetch.outputs.round }} prête — à envoyer à Claude" --body-file issue.md
+        run: gh issue create --title "${{ steps.fetch.outputs.title }}" --body-file issue.md
 
       - name: Issue — récupération échouée
         if: steps.fetch.outputs.action == 'blocked'
@@ -54,7 +54,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           # Avec un réveil toutes les 2 h, on évite d'ouvrir la même issue en boucle.
-          title="Journée ${{ steps.fetch.outputs.round }} — récupération auto échouée"
+          title="${{ steps.fetch.outputs.title }} — récupération auto échouée"
           if gh issue list --state open --limit 100 --json title --jq '.[].title' | grep -qxF "$title"; then
             echo "Issue déjà ouverte : $title"
           else
