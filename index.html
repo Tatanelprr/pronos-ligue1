@@ -38,6 +38,15 @@ header p.sub{font-size:13px;color:#9AA6C4;margin-top:6px}
 .jtab{font-family:var(--mono);font-size:13px;padding:7px 13px;border:1px solid var(--line);background:var(--card);border-radius:20px;cursor:pointer;color:var(--ink-soft);font-weight:600}
 .jtab.active{background:var(--ink);color:#fff;border-color:var(--ink)}
 .jtab .dot{color:var(--win);font-size:15px;line-height:0}
+.jtab.cup{border-color:var(--amber)}
+.jtab.cup.active{background:var(--amber-deep);border-color:var(--amber-deep)}
+.jsep{flex-basis:100%;font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber-deep);margin-top:6px;font-weight:600}
+.dashlab{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#9AA6C4;margin-top:14px}
+.dashlab+.dash{margin-top:6px}
+.mhead .vs{text-align:center;line-height:1.25;white-space:nowrap}
+.pending{font-family:var(--mono);font-size:13px;color:var(--muted);font-style:italic}
+.qualp{font-size:12.5px;color:var(--ink-soft);margin-top:6px}
+.qsel{grid-column:2 / span 2;height:36px;font-family:var(--body);font-size:13px;border:1px solid var(--line);border-radius:7px;background:#FBFAF6;color:var(--ink);padding:0 8px}
 .jmeta{font-size:12.5px;color:var(--muted);margin:2px 4px 14px}
 
 /* Match card */
@@ -102,9 +111,10 @@ button.act{flex:1;height:50px;border-radius:11px;font-family:var(--body);font-we
 <body>
 <div class="wrap">
 <header>
-  <div class="kicker">Saison 2026-2027 · Suivi statistique</div>
+  <div class="kicker">Saison 2026-2027 · Ligue 1 &amp; Coupe de France</div>
   <h1>Pronostics Ligue 1 — Claude vs Réalité</h1>
   <p class="sub">Pronostics figés avant chaque journée. Renseigne les données réelles, mesure l'écart, suis la progression du modèle.</p>
+  <div class="dashlab" id="dashlab"></div>
   <div class="dash" id="dash"></div>
 </header>
 
@@ -537,6 +547,57 @@ const JOURNEES = [
 ];
 
 /* ============================================================
+   COUPE DE FRANCE — mêmes règles d'immuabilité.
+   Prono = score à la fin du temps réglementaire (pas de prolongation
+   en Coupe de France avant la finale : tirs au but directement)
+   + qual: "H" (domicile) ou "A" (extérieur) = équipe qualifiée.
+   pred:null = prono pas encore fait.
+   fm = identifiant du match chez FotMob (remplissage automatique).
+   ============================================================ */
+const COUPE = [
+  { key:"cdf32", label:"1/32", title:"Coupe de France · 32es de finale", dates:"18–20 décembre 2026", file:"cdf-32.json", matches:[
+    {id:"cdf32m01", fm:"6839081", when:"ven. 18 déc. 18h00", home:"Nice", away:"Toulouse", pred:null},
+    {id:"cdf32m02", fm:"6839084", when:"ven. 18 déc. 18h00", home:"Nîmes", away:"Cannes", pred:null},
+    {id:"cdf32m03", fm:"6839083", when:"ven. 18 déc. 20h45", home:"CA Pontarlier", away:"Saint-Étienne", pred:null},
+    {id:"cdf32m04", fm:"6839087", when:"ven. 18 déc. 20h45", home:"Clermont Foot", away:"Red Star", pred:null},
+    {id:"cdf32m05", fm:"6839089", when:"ven. 18 déc. 20h45", home:"Aviron Bayonnais", away:"Angers", pred:null},
+    {id:"cdf32m06", fm:"6839091", when:"ven. 18 déc. 20h45", home:"Versailles", away:"Nantes", pred:null},
+    {id:"cdf32m07", fm:"6839092", when:"ven. 18 déc. 20h45", home:"Stade Bordelais", away:"Lorient", pred:null},
+    {id:"cdf32m08", fm:"6839104", when:"ven. 18 déc. 21h00", home:"US Oberlauterbach/Eberbach", away:"Strasbourg", pred:null},
+    {id:"cdf32m09", fm:"6839095", when:"sam. 19 déc. 13h00", home:"ES Thaon", away:"Quevilly", pred:null},
+    {id:"cdf32m10", fm:"6839102", when:"sam. 19 déc. 13h00", home:"Les Ulis", away:"Saint-Ouen-l'Aumône", pred:null},
+    {id:"cdf32m11", fm:"6839074", when:"sam. 19 déc. 15h30", home:"Limonest Dardilly", away:"Annecy FC", pred:null},
+    {id:"cdf32m12", fm:"6839077", when:"sam. 19 déc. 15h30", home:"Montpellier", away:"SS Tamponnaise", pred:null},
+    {id:"cdf32m13", fm:"6839079", when:"sam. 19 déc. 15h30", home:"Saint-Pryvé Saint-Hilaire", away:"Orléans", pred:null},
+    {id:"cdf32m14", fm:"6839097", when:"sam. 19 déc. 15h30", home:"Chambly", away:"Épinal", pred:null},
+    {id:"cdf32m15", fm:"6839099", when:"sam. 19 déc. 15h30", home:"Reims", away:"Rouen", pred:null},
+    {id:"cdf32m16", fm:"6839078", when:"sam. 19 déc. 18h00", home:"FC Saint-Paul-en-Jarez", away:"Troyes", pred:null},
+    {id:"cdf32m17", fm:"6839082", when:"sam. 19 déc. 18h00", home:"Cosne UCS", away:"Auxerre", pred:null},
+    {id:"cdf32m18", fm:"6839085", when:"sam. 19 déc. 18h00", home:"Voltigeurs de Châteaubriant", away:"Brest", pred:null},
+    {id:"cdf32m19", fm:"6839086", when:"sam. 19 déc. 18h00", home:"Lannion", away:"Le Mans", pred:null},
+    {id:"cdf32m20", fm:"6839101", when:"sam. 19 déc. 18h00", home:"Racing Club de France", away:"Le Havre", pred:null},
+    {id:"cdf32m21", fm:"6839094", when:"sam. 19 déc. 21h00", home:"Saint-Pierre Milizac", away:"PSG", pred:null},
+    {id:"cdf32m22", fm:"6839080", when:"dim. 20 déc. 14h45", home:"Castanet US", away:"Marseille", pred:null},
+    {id:"cdf32m23", fm:"6839090", when:"dim. 20 déc. 14h45", home:"Sablé FC", away:"Rennes", pred:null},
+    {id:"cdf32m24", fm:"6839100", when:"dim. 20 déc. 14h45", home:"Lyon", away:"Nancy", pred:null},
+    {id:"cdf32m25", fm:"6839103", when:"dim. 20 déc. 14h45", home:"Valenciennes", away:"Lille", pred:null},
+    {id:"cdf32m26", fm:"6839105", when:"dim. 20 déc. 14h45", home:"Paris FC", away:"Sochaux", pred:null},
+    {id:"cdf32m27", fm:"6839075", when:"dim. 20 déc. 17h30", home:"Marseille Endoume", away:"Bourg-en-Bresse Péronnas", pred:null},
+    {id:"cdf32m28", fm:"6839076", when:"dim. 20 déc. 17h30", home:"Riviera", away:"Monaco", pred:null},
+    {id:"cdf32m29", fm:"6839088", when:"dim. 20 déc. 17h30", home:"Bressuire", away:"Genêts d'Anglet", pred:null},
+    {id:"cdf32m30", fm:"6839093", when:"dim. 20 déc. 17h30", home:"FC Fleury 91", away:"Concarneau", pred:null},
+    {id:"cdf32m31", fm:"6839098", when:"dim. 20 déc. 17h30", home:"Saint-Omer", away:"Racing Besançon", pred:null},
+    {id:"cdf32m32", fm:"6839096", when:"dim. 20 déc. 21h00", home:"US Reipertswiller", away:"Lens", pred:null}
+  ]}
+];
+
+// Normalisation : chaque tour (journée de L1 ou tour de Coupe) a une clé, un libellé et un fichier de données.
+for(const j of JOURNEES){ j.comp="l1"; j.key="j"+j.n; j.label="J"+j.n; j.title="Journée "+j.n; j.file="j"+j.n+".json"; }
+for(const c of COUPE){ c.comp="cdf"; for(const m of c.matches) m.cup=true; }
+const ROUNDS = [...JOURNEES, ...COUPE];
+const COMP_NAME = {l1:"Ligue 1", cdf:"Coupe de France"};
+
+/* ============================================================
    État réel (localStorage)
    ============================================================ */
 const STORE = "l1-2627-real";
@@ -578,21 +639,21 @@ function canon(name){
 }
 async function loadAutoData(){
   let changed=false, loaded=[];
-  for(const j of JOURNEES){
+  for(const j of ROUNDS){
     let data;
     try{
-      const r=await fetch("data/j"+j.n+".json",{cache:"no-store"});
+      const r=await fetch("data/"+j.file,{cache:"no-store"});
       if(!r.ok) continue;
       data=await r.json();
     }catch(e){ continue; }
     if(!data||!Array.isArray(data.matches)) continue;
-    loaded.push(j.n);
+    loaded.push(j.label);
     for(const m of j.matches){
       const ch=canon(m.home), ca=canon(m.away);
-      const entry=data.matches.find(x=>x.home===ch && x.away===ca);
+      const entry=data.matches.find(x=>(m.fm && x.fm===m.fm) || (x.home===ch && x.away===ca));
       if(!entry) continue;
       if(!REAL[m.id]) REAL[m.id]={};
-      for(const f of FIELDS){
+      for(const f of (m.cup? [...FIELDS,"qual"] : FIELDS)){
         const v=entry[f];
         if(v!==undefined && v!==null && v!=="" &&
            (REAL[m.id][f]===undefined || REAL[m.id][f]==="")){
@@ -601,15 +662,18 @@ async function loadAutoData(){
       }
     }
   }
+  if(!userPicked && defaultRound()!==activeJ){ activeJ=defaultRound(); changed=true; }
   if(changed){ save(); renderAll(); }
-  if(loaded.length){ console.log("Données auto chargées pour J"+loaded.join(", J")); }
+  if(loaded.length){ console.log("Données auto chargées pour "+loaded.join(", ")); }
 }
-function findMatch(id){ for(const j of JOURNEES){ for(const m of j.matches){ if(m.id===id) return {m,j}; } } return null; }
+function findMatch(id){ for(const j of ROUNDS){ for(const m of j.matches){ if(m.id===id) return {m,j}; } } return null; }
 function num(v){ if(v===undefined||v===null||v==="") return null; const n=parseFloat(String(v).replace(",",".")); return isNaN(n)?null:n; }
 function resultOf(h,a){ if(h===null||a===null) return null; return h>a?"1":(h<a?"2":"X"); }
 
-/* Points: +3 bon résultat, +2 bonus score exact (max 5) */
+/* Points: +3 bon résultat, +2 bonus score exact (max 5).
+   Coupe : résultat et score à la 90e, +1 si la bonne équipe est qualifiée (max 6). */
 function scoreMatch(m){
+  if(!m.pred) return null;
   const r = REAL[m.id]||{};
   const rh=num(r.sh), ra=num(r.sa);
   if(rh===null||ra===null) return null;
@@ -618,21 +682,35 @@ function scoreMatch(m){
   const exact = goodRes && rh===m.pred.h && ra===m.pred.a;
   let pts = 0; if(goodRes) pts+=3; if(exact) pts+=2;
   const predDiff=m.pred.h-m.pred.a, realDiff=rh-ra;
-  return { rh,ra,realRes,goodRes,exact,pts, diffErr:Math.abs(predDiff-realDiff) };
+  let realQual=null, qualOk=null;
+  if(m.cup){
+    realQual = r.qual==="H"||r.qual==="A" ? r.qual : (rh>ra?"H":(rh<ra?"A":null));
+    if(realQual){ qualOk = realQual===m.pred.qual; if(qualOk) pts+=1; }
+  }
+  return { rh,ra,realRes,goodRes,exact,pts, diffErr:Math.abs(predDiff-realDiff), realQual, qualOk };
 }
 
 /* ============================================================
    Rendu
    ============================================================ */
-let activeJ = 1;
+// Onglet ouvert au chargement : le premier tour dont les pronos sont faits mais pas encore tous joués,
+// sinon le dernier tour de Ligue 1.
+// (recalculé une fois les données automatiques chargées, tant que l'utilisateur n'a pas choisi d'onglet).
+const defaultRound = ()=>(ROUNDS.find(j=>j.matches.every(m=>m.pred) && !j.matches.every(m=>scoreMatch(m))) || JOURNEES[JOURNEES.length-1]).key;
+let activeJ = defaultRound(), userPicked = false;
+const activeRound = ()=>ROUNDS.find(x=>x.key===activeJ);
+const qualName = (m,q)=> q==="H"?m.home:(q==="A"?m.away:"?");
 const RES_LABEL = {"1":"Victoire domicile","X":"Match nul","2":"Victoire extérieur"};
 
 function renderDash(){
+  // Bilan de la compétition de l'onglet ouvert.
+  const comp = activeRound().comp;
+  document.getElementById("dashlab").textContent = "Bilan "+COMP_NAME[comp];
   let played=0, goodRes=0, exact=0, pts=0, maxPts=0, diffErrSum=0;
   let confCorrect=0,confCorrectN=0, confWrong=0,confWrongN=0;
-  for(const j of JOURNEES){ for(const m of j.matches){
+  for(const j of ROUNDS.filter(x=>x.comp===comp)){ for(const m of j.matches){
     const s=scoreMatch(m);
-    if(s){ played++; maxPts+=5; pts+=s.pts; diffErrSum+=s.diffErr;
+    if(s){ played++; maxPts+=m.cup?6:5; pts+=s.pts; diffErrSum+=s.diffErr;
       if(s.goodRes){goodRes++; confCorrect+=m.pred.conf; confCorrectN++;} else {confWrong+=m.pred.conf; confWrongN++;}
       if(s.exact) exact++;
     }
@@ -650,48 +728,60 @@ function stat(v,l){ return `<div class="stat"><div class="v">${v}</div><div clas
 function renderNav(){
   const nav=document.getElementById("jnav");
   nav.innerHTML="";
-  for(const j of JOURNEES){
+  let prev=null;
+  for(const j of ROUNDS){
+    if(j.comp!==prev && j.comp!=="l1"){
+      const sep=document.createElement("span"); sep.className="jsep"; sep.textContent=COMP_NAME[j.comp]; nav.appendChild(sep);
+    }
+    prev=j.comp;
     const complete = j.matches.every(m=>scoreMatch(m));
     const b=document.createElement("button");
-    b.className="jtab"+(j.n===activeJ?" active":"");
-    b.innerHTML = "J"+j.n + (complete?' <span class="dot">●</span>':'');
-    b.onclick=()=>{ activeJ=j.n; renderAll(); };
+    b.className="jtab"+(j.comp!=="l1"?" cup":"")+(j.key===activeJ?" active":"");
+    b.innerHTML = j.label + (complete?' <span class="dot">●</span>':'');
+    b.onclick=()=>{ activeJ=j.key; userPicked=true; renderAll(); };
     nav.appendChild(b);
   }
 }
 
 function renderMatches(){
-  const j = JOURNEES.find(x=>x.n===activeJ);
-  document.getElementById("jmeta").textContent = "Journée "+j.n+" · "+j.dates;
+  const j = activeRound();
+  const todo = j.matches.filter(m=>!m.pred).length;
+  document.getElementById("jmeta").textContent = j.title+" · "+j.dates
+    + (j.comp==="cdf" ? " · score à la fin du temps réglementaire, puis qualifié (tirs au but s'il y a égalité)" : "")
+    + (todo ? " · "+todo+" prono"+(todo>1?"s":"")+" à venir" : "");
   const wrap=document.getElementById("matches");
   wrap.innerHTML="";
   for(const m of j.matches){
     const r = REAL[m.id]||{};
     const card=document.createElement("section");
     card.className="match";
-    const badgeCls = "b"+m.pred.res;
-    card.innerHTML = `
-      <div class="mhead">
-        <div class="side">${m.home}</div>
-        <div class="vs">vs</div>
-        <div class="side away">${m.away}</div>
-      </div>
+    const predHtml = !m.pred ? `
+      <div class="pred">
+        <div class="row1"><span class="tag">Prono Claude</span><span class="pending">à venir</span></div>
+      </div>` : `
       <div class="pred">
         <div class="row1">
           <span class="tag">Prono Claude</span>
           <span class="pscore">${m.pred.h}–${m.pred.a}</span>
-          <span class="badge ${badgeCls}">${RES_LABEL[m.pred.res]}</span>
+          <span class="badge b${m.pred.res}">${RES_LABEL[m.pred.res]}</span>
           <span class="conf"><span class="confbar"><span class="conffill" style="width:${m.pred.conf}%"></span></span>${m.pred.conf}%</span>
         </div>
+        ${m.cup ? `<div class="qualp">Qualifié : <b>${qualName(m,m.pred.qual)}</b>${m.pred.res==="X"?" (aux tirs au but)":""}</div>` : ""}
         <div class="analyse" id="an-${m.id}">${m.analyse||m.pred.analyse||""}
           <div class="fac">${m.pred.fac||""}</div></div>
         <button class="atoggle" data-an="${m.id}">Voir l'analyse ▾</button>
-      </div>
+      </div>`;
+    card.innerHTML = `
+      <div class="mhead">
+        <div class="side">${m.home}</div>
+        <div class="vs">${m.when ? m.when.replace(" déc. ","<br>") : "vs"}</div>
+        <div class="side away">${m.away}</div>
+      </div>${predHtml}
       <div class="real">
         <div class="lab">Données réelles</div>
         <div class="grid">
           <span class="gl"></span><span class="teamlab">${m.home}</span><span class="teamlab">${m.away}</span>
-          <span class="gl">Score</span>
+          <span class="gl">${m.cup?"Score 90e":"Score"}</span>
           <input inputmode="numeric" data-f="sh" data-m="${m.id}" value="${r.sh??""}" aria-label="Buts ${m.home}">
           <input inputmode="numeric" data-f="sa" data-m="${m.id}" value="${r.sa??""}" aria-label="Buts ${m.away}">
           <span class="gl">Possession %</span>
@@ -706,6 +796,12 @@ function renderMatches(){
           <span class="gl">Tirs cadrés</span>
           <input inputmode="numeric" data-f="cadH" data-m="${m.id}" value="${r.cadH??""}" aria-label="Tirs cadrés ${m.home}">
           <input inputmode="numeric" data-f="cadA" data-m="${m.id}" value="${r.cadA??""}" aria-label="Tirs cadrés ${m.away}">
+          ${m.cup ? `<span class="gl">Qualifié</span>
+          <select class="qsel" data-f="qual" data-m="${m.id}" aria-label="Équipe qualifiée">
+            <option value=""${!r.qual?" selected":""}>—</option>
+            <option value="H"${r.qual==="H"?" selected":""}>${m.home}</option>
+            <option value="A"${r.qual==="A"?" selected":""}>${m.away}</option>
+          </select>` : ""}
         </div>
         <div class="verdict" id="vd-${m.id}"></div>
       </div>`;
@@ -716,8 +812,8 @@ function renderMatches(){
     b.onclick=()=>{ const el=document.getElementById("an-"+b.dataset.an); el.classList.toggle("open");
       b.textContent = el.classList.contains("open")?"Masquer l'analyse ▴":"Voir l'analyse ▾"; };
   });
-  wrap.querySelectorAll("input[data-f]").forEach(inp=>{
-    inp.addEventListener("input",()=>{
+  wrap.querySelectorAll("input[data-f],select[data-f]").forEach(inp=>{
+    inp.addEventListener(inp.tagName==="SELECT"?"change":"input",()=>{
       const id=inp.dataset.m, f=inp.dataset.f;
       if(!REAL[id]) REAL[id]={};
       REAL[id][f]=inp.value;
@@ -736,12 +832,14 @@ function renderVerdict(m){
   const r=REAL[m.id]||{};
   const resChip = s.goodRes? `<span class="chip ok">Résultat ✓</span>`:`<span class="chip no">Résultat ✗</span>`;
   const exChip = s.exact? `<span class="chip ex">SCORE EXACT</span>`:"";
+  const qChip = s.qualOk===null? "" : (s.qualOk? `<span class="chip ok">Qualifié ✓</span>`:`<span class="chip no">Qualifié ✗</span>`);
   let rows="";
   const pv = (k,ph,pa,rh,ra)=>{
     if(rh===null && ra===null) return "";
     return `<div class="vrow"><span class="k">${k}</span><span>prono ${ph}–${pa} · réel ${rh??"?"}–${ra??"?"}</span></div>`;
   };
-  rows += `<div class="vrow"><span class="k">Score</span><span>prono ${m.pred.h}–${m.pred.a} · réel ${s.rh}–${s.ra}</span></div>`;
+  rows += `<div class="vrow"><span class="k">${m.cup?"Score 90e":"Score"}</span><span>prono ${m.pred.h}–${m.pred.a} · réel ${s.rh}–${s.ra}</span></div>`;
+  if(m.cup) rows += `<div class="vrow"><span class="k">Qualifié</span><span>prono ${qualName(m,m.pred.qual)} · réel ${s.realQual?qualName(m,s.realQual):"? (à renseigner)"}</span></div>`;
   const xgH=num(r.xgH),xgA=num(r.xgA);
   if(xgH!==null||xgA!==null) rows+=`<div class="vrow"><span class="k">xG réel</span><span>${xgH??"?"} – ${xgA??"?"}</span></div>`;
   const posH=num(r.posH),posA=num(r.posA);
@@ -750,7 +848,7 @@ function renderVerdict(m){
   if(tirH!==null||tirA!==null) rows+=`<div class="vrow"><span class="k">Tirs</span><span>${tirH??"?"} – ${tirA??"?"}</span></div>`;
   const cadH=num(r.cadH),cadA=num(r.cadA);
   if(cadH!==null||cadA!==null) rows+=`<div class="vrow"><span class="k">Tirs cadrés</span><span>${cadH??"?"} – ${cadA??"?"}</span></div>`;
-  el.innerHTML = `<div class="vtop">${resChip}${exChip}<span class="pts">${s.pts} pt${s.pts>1?"s":""}</span></div>${rows}`;
+  el.innerHTML = `<div class="vtop">${resChip}${exChip}${qChip}<span class="pts">${s.pts} pt${s.pts>1?"s":""}</span></div>${rows}`;
   el.classList.add("show");
 }
 
@@ -801,11 +899,44 @@ function buildCopy(){
     out += `quand incorrect = ${cWrongN?Math.round(cWrong/cWrongN):"—"}%\n`;
   }
 
+  // ---------- Coupe de France (tours dont les pronos sont faits) ----------
+  const cupRounds = COUPE.filter(c=>c.matches.some(m=>m.pred));
+  let cPlayed=0,cGood=0,cExact=0,cQual=0,cQualN=0,cPts=0;
+  if(cupRounds.length){
+    out += `\n\n########## COUPE DE FRANCE ${SEASON} ##########\n`;
+    out += `Prono = score à la fin du temps réglementaire (pas de prolongation avant la finale) + équipe qualifiée.\n`;
+    out += `Barème : +3 bon sens à la 90e, +2 bonus score exact, +1 bonne équipe qualifiée (max 6).\n`;
+    for(const c of cupRounds){
+      out += `\n===== ${c.title.toUpperCase()} (${c.dates}) =====\n`;
+      for(const m of c.matches){
+        if(!m.pred) continue;
+        const s=scoreMatch(m); const r=REAL[m.id]||{};
+        out += `\n• ${m.home} – ${m.away}\n`;
+        out += `   Prono : ${m.pred.h}-${m.pred.a} (${RES_LABEL[m.pred.res]}, qualifié ${qualName(m,m.pred.qual)}, confiance ${m.pred.conf}%)\n`;
+        if(s){
+          out += `   Réel  : ${s.rh}-${s.ra} à la 90e, qualifié ${s.realQual?qualName(m,s.realQual):"?"}`;
+          const xgH=num(r.xgH),xgA=num(r.xgA); if(xgH!==null||xgA!==null) out+=` | xG ${xgH??"?"}-${xgA??"?"}`;
+          const tirH=num(r.tirH),tirA=num(r.tirA); if(tirH!==null||tirA!==null) out+=` | tirs ${tirH??"?"}-${tirA??"?"}`;
+          out += `\n   Bilan : ${s.goodRes?"résultat ✓":"résultat ✗"}${s.exact?" · SCORE EXACT":""}${s.qualOk===null?"":(s.qualOk?" · qualifié ✓":" · qualifié ✗")} → ${s.pts} pt(s)\n`;
+          cPlayed++; cPts+=s.pts; if(s.goodRes)cGood++; if(s.exact)cExact++;
+          if(s.qualOk!==null){cQualN++; if(s.qualOk)cQual++;}
+        } else {
+          out += `   Réel  : (non renseigné)\n`;
+        }
+      }
+    }
+    out += `\n===== PERFORMANCE COUPE DE FRANCE =====\n`;
+    out += `Matchs renseignés : ${cPlayed}\n`;
+    out += `Bons résultats (90e) : ${cGood}/${cPlayed} · Scores exacts : ${cExact} · Bons qualifiés : ${cQual}/${cQualN}\n`;
+    out += `Points : ${cPts} / ${cPlayed*6}\n`;
+  }
+
   const nj = nextJournee();
   out += `\n===== DEMANDE À CLAUDE =====\n`;
   out += `1) Analyse les données réelles de la dernière journée renseignée : mes erreurs, les équipes que je sur/sous-estime, les indicateurs (xG, tirs, possession) les plus prédictifs, et mes éventuels biais.\n`;
   out += `2) Mets à jour ta méthode de pronostic en conséquence (sans jamais réécrire les pronostics passés).\n`;
   out += `3) Produis ensuite les pronostics complets de la JOURNÉE ${nj} de Ligue 1 ${SEASON} : pour chaque match, score exact, sens du résultat, niveau de confiance en %, analyse concise et facteurs principaux.\n`;
+  if(cPlayed) out += `4) Coupe de France : analyse aussi les résultats ci-dessus (surprises, écarts de niveau entre divisions) et tiens-en compte pour les prochains tours.\n`;
   return out;
 }
 
@@ -834,7 +965,7 @@ document.getElementById("btnReset").onclick=()=>{
 function renderAll(){ renderNav(); renderMatches(); renderDash();
   document.getElementById("nextj").textContent = "Préparer la J"+nextJournee();
   document.getElementById("footnote").innerHTML =
-    "<b>Comment ça marche.</b> Les pronostics de Claude sont figés et ne changent jamais. Après chaque journée, renseigne les données réelles, puis touche « Copier pour Claude » : le texte structuré se copie dans ton presse-papiers, tu le colles dans la conversation, et Claude analyse ses erreurs avant de préparer la J"+nextJournee()+". Les données sont enregistrées sur cet appareil et ce navigateur.";
+    "<b>Comment ça marche.</b> Les pronostics de Claude sont figés et ne changent jamais. Après chaque journée, renseigne les données réelles, puis touche « Copier pour Claude » : le texte structuré se copie dans ton presse-papiers, tu le colles dans la conversation, et Claude analyse ses erreurs avant de préparer la J"+nextJournee()+". En Coupe de France, le prono porte sur le score à la fin du temps réglementaire et sur l'équipe qualifiée. Les données sont enregistrées sur cet appareil et ce navigateur.";
 }
 renderAll();
 loadAutoData();
